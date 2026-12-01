@@ -1,14 +1,14 @@
 ---
 // src/components/NombresPadres.astro
-// "Con la bendición de Dios y de mi madre" y el nombre de la mamá de la
-// quinceañera, dentro de un arco con filete plateado, sobre el negro con
+// "Con la bendición de Dios y de mis padres" y los nombres del papá y la
+// mamá de la quinceañera, dentro de un arco con filete plateado, sobre el negro con
 // brillitos de la portada. Usa solo las dos letras de NombresFlores:
 // Gistesy para el nombre y Cormorant Garamond en mayúsculas (como
 // "XV Anos") para la frase. Va justo debajo de NombresFlores.
 // ── DATOS EDITABLES ───────────────────────────────────────────
 // La frase va en dos renglones, cortada donde uno quiere
-const introduccion = ["Con la bendición de Dios", "y de mi madre"];
-const padres = ["Katherine Gonzales"];
+const introduccion = ["Con la bendición de Dios", "y de mis padres"];
+const padres = ["Diego Mendoza", "Katherine Gonzales"];
 // ──────────────────────────────────────────────────────────────
 // El fondo negro con brillitos lo pone el Layout.
 ---
@@ -161,6 +161,11 @@ const padres = ["Katherine Gonzales"];
         text-shadow: 0 0 10px rgba(255, 255, 255, 0.18);
     }
 
+    /* Papá arriba y mamá abajo, con un poco de aire entre los dos */
+    .nombre + .nombre {
+        margin-top: 6px;
+    }
+
     /* ── Destellos de cuatro puntas ────────────────────────── */
     .destello {
         position: relative;
@@ -254,7 +259,7 @@ const padres = ["Katherine Gonzales"];
         const renglones = contenido.querySelectorAll(".introduccion span");
         const lineas = contenido.querySelectorAll(".adorno .linea");
         const centro = contenido.querySelector(".adorno .destello");
-        const nombre = contenido.querySelector(".nombre");
+        const nombres = contenido.querySelectorAll(".nombre");
 
         /*
            Los destellos titilan con una animación de CSS, que le gana a
@@ -333,13 +338,14 @@ const padres = ["Katherine Gonzales"];
             )
             // El nombre se acerca y se enfoca
             .fromTo(
-                nombre,
+                nombres,
                 { opacity: 0, scale: 1.12, filter: "blur(8px)" },
                 {
                     opacity: 1,
                     scale: 1,
                     filter: "blur(0px)",
                     duration: 1.6,
+                    stagger: 0.35,
                     ease: "power3.out",
                 },
                 2.1,

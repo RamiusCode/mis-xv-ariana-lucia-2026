@@ -1,0 +1,642 @@
+---
+// src/components/Portada.astro - Portada de XV estilo disco: fondo negro
+// con brillitos, bolas de espejo colgando arriba, estrellas plateadas
+// abajo, el monograma en una esfera negra, el nombre en Gistesy y el
+// sobre plateado al centro.
+// El sobre entero es el botón. Al tocarlo se hunde, tiembla, crece hacia
+// la cámara y la portada se va en un resplandor blanco.
+// La melodía arranca en ese toque (ver abrirTodo, en el script): es el
+// único momento en que el navegador deja sonar un audio, porque hace falta
+// un gesto de la persona. Desde ahí la maneja BotonMusica.astro.
+//
+// Imágenes (comprimidas en webp):
+//   /imagenes/esferas.webp    bolas de espejo (arriba)
+//   /imagenes/estrellas.webp  estrellas plateadas (abajo)
+//   /imagenes/esfera.webp     esfera negra del monograma
+//   /imagenes/sobre.webp      sobre plateado con lacre
+// Tipografía del nombre: /fonts/Gistesy.ttf
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const nombre = "Ariana Lucia";
+const iniciales = ["A", "L"];
+const subtitulo = "XV Anos";
+const llamada = "Clique no envelope para abrir";
+// ──────────────────────────────────────────────────────────────
+
+/*
+   Brillitos del fondo. Se calculan acá y no en el script para que el
+   servidor y el navegador dibujen exactamente lo mismo.
+*/
+const brillos = Array.from({ length: 110 }, (_, i) => ({
+    izq: (i * 37.3) % 100,
+    arriba: (i * 61.7) % 100,
+    tam: 1 + ((i * 7) % 4) * 0.6,
+    dur: 1.8 + ((i * 13) % 6) * 0.5,
+    retraso: (i * 0.37) % 4,
+}));
+---
+
+<!-- CAPA BLANCA DE TRANSICIÓN — tapa el fondo del layout durante el fade -->
+<div
+    id="capa-blanca"
+    style="
+    position: fixed;
+    inset: 0;
+    background-image: linear-gradient(#ffffff, #ffffff);
+    z-index: 8499;
+    opacity: 1;
+    pointer-events: none;
+"
+>
+</div>
+
+<!--
+   La portada va por debajo del botón flotante de música (z 9000) para que
+   el control siga accesible mientras la portada se desvanece.
+-->
+<section
+    class="fixed inset-0 w-full flex justify-center z-[8500]"
+    id="portada-section"
+>
+    <!-- Columna de celular: en tablet / PC no se estira de costado -->
+    <div class="marco" id="marco-portada">
+        <!-- Brillitos que titilan sobre el negro -->
+        <div class="brillos" aria-hidden="true">
+            {
+                brillos.map((b) => (
+                    <span
+                        class="brillo"
+                        style={`left:${b.izq}%;top:${b.arriba}%;width:${b.tam}px;height:${b.tam}px;animation-duration:${b.dur}s;animation-delay:-${b.retraso}s;`}
+                    />
+                ))
+            }
+        </div>
+
+        <!-- Bolas de espejo colgando arriba -->
+        <img
+            src="/imagenes/esferas.webp"
+            alt=""
+            class="esferas"
+            id="esferas"
+            width="1080"
+            height="609"
+            aria-hidden="true"
+        />
+
+        <!-- Estrellas plateadas abajo -->
+        <img
+            src="/imagenes/estrellas.webp"
+            alt=""
+            class="estrellas"
+            id="estrellas"
+            width="1080"
+            height="599"
+            aria-hidden="true"
+        />
+
+        <div class="contenido">
+            <!-- Monograma + nombre + subtítulo -->
+            <div class="cabecera" id="nombre-caja">
+                <div class="monograma" aria-hidden="true">
+                    <img
+                        src="/imagenes/esfera.webp"
+                        alt=""
+                        width="300"
+                        height="305"
+                    />
+                    <span class="iniciales">
+                        <span class="ini-1">{iniciales[0]}</span>
+                        <span class="ini-2">{iniciales[1]}</span>
+                    </span>
+                </div>
+                <h1 class="nombre">{nombre}</h1>
+                <p class="subtitulo">{subtitulo}</p>
+            </div>
+
+            <div class="sobre-grupo">
+            <!-- El sobre entero es el botón -->
+            <button
+                type="button"
+                class="sobre-btn"
+                id="btn-sobre"
+                aria-label="Abrir la invitación"
+            >
+                <span class="sobre-flota" id="sobre-flota">
+                    <img
+                        src="/imagenes/sobre.webp"
+                        alt=""
+                        width="900"
+                        height="600"
+                        class="sobre-img"
+                    />
+                    <span class="sobre-luz" aria-hidden="true"></span>
+                </span>
+            </button>
+
+            <p class="llamada" id="llamada-portada">{llamada}</p>
+            </div>
+        </div>
+
+        <!-- Resplandor blanco de salida -->
+        <div class="resplandor" id="resplandor" aria-hidden="true"></div>
+    </div>
+</section>
+
+<style is:global>
+    @font-face {
+        font-family: "Gistesy";
+        src: url("/fonts/Gistesy.ttf") format("truetype");
+        font-display: swap;
+    }
+
+    body.portada-activa {
+        overflow: hidden;
+    }
+</style>
+
+<style>
+    .marco {
+        position: relative;
+        width: 100%;
+        max-width: 480px;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        background-color: #000;
+        background-image: radial-gradient(
+            ellipse at 50% 45%,
+            #141414 0%,
+            #050505 60%,
+            #000 100%
+        );
+    }
+
+    /* ── Brillitos ─────────────────────────────────────────── */
+    .brillos {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .brillo {
+        position: absolute;
+        border-radius: 50%;
+        background-color: #fff;
+        box-shadow: 0 0 4px rgba(255, 255, 255, 0.9);
+        animation: titilar 3s ease-in-out infinite;
+    }
+
+    @keyframes titilar {
+        0%,
+        100% {
+            opacity: 0.15;
+            transform: scale(0.6);
+        }
+        50% {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+    }
+
+    /* ── Bolas de espejo y estrellas ───────────────────────── */
+    .esferas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: auto;
+        /* Los hilos quedan fuera: se ven las bolas cortadas arriba */
+        margin-top: -12.5%;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .estrellas {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: auto;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    /* ── Contenido ─────────────────────────────────────────── */
+    .contenido {
+        position: relative;
+        z-index: 2;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        /* Nombre y sobre van juntos, centrados entre las bolas y las
+           estrellas (los rellenos dejan libre lo que ocupan esas imágenes,
+           calculado sobre el ancho de la columna como ellas) */
+        justify-content: center;
+        gap: clamp(18px, 4.5dvh, 44px);
+        padding-top: calc(min(100vw, 480px) * 0.3);
+        padding-bottom: calc(min(100vw, 480px) * 0.34);
+    }
+
+    .sobre-grupo {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .cabecera {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .monograma {
+        position: relative;
+        width: min(24vw, 110px);
+        aspect-ratio: 300 / 305;
+    }
+
+    .monograma img {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+
+    .iniciales {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 500;
+        color: #f2f2f2;
+        font-size: min(9vw, 42px);
+        line-height: 1;
+    }
+
+    .ini-1 {
+        transform: translate(12%, -12%);
+    }
+
+    .ini-2 {
+        transform: translate(-12%, 14%);
+    }
+
+    .nombre {
+        margin-top: 0.4em;
+        font-family: "Gistesy", "Great Vibes", cursive;
+        font-weight: 400;
+        color: #fff;
+        font-size: min(13vw, 62px);
+        line-height: 1.1;
+        text-align: center;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+    }
+
+    .subtitulo {
+        margin-top: 0.15em;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 500;
+        color: #f2f2f2;
+        font-size: min(5.4vw, 26px);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    /* ── Sobre ─────────────────────────────────────────────── */
+    .sobre-btn {
+        width: 88%;
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .sobre-btn:focus-visible {
+        outline: 2px solid rgba(255, 255, 255, 0.7);
+        outline-offset: 6px;
+    }
+
+    .sobre-flota {
+        position: relative;
+        display: block;
+    }
+
+    .sobre-img {
+        display: block;
+        width: 100%;
+        height: auto;
+        filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.7));
+    }
+
+    /* Reflejo que pasa por el sobre cada tanto */
+    .sobre-luz {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        -webkit-mask-image: url("/imagenes/sobre.webp");
+        mask-image: url("/imagenes/sobre.webp");
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+    }
+
+    .sobre-luz::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: -60%;
+        width: 40%;
+        background-image: linear-gradient(
+            100deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.45) 50%,
+            rgba(255, 255, 255, 0) 100%
+        );
+        animation: reflejo 4.5s ease-in-out infinite;
+    }
+
+    @keyframes reflejo {
+        0%,
+        55% {
+            left: -60%;
+        }
+        100% {
+            left: 130%;
+        }
+    }
+
+    .llamada {
+        margin-top: 0.4em;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 500;
+        color: #e8e8e8;
+        font-size: min(3.7vw, 17px);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        text-align: center;
+        animation: latido 2.4s ease-in-out infinite;
+    }
+
+    @keyframes latido {
+        0%,
+        100% {
+            opacity: 0.75;
+        }
+        50% {
+            opacity: 1;
+        }
+    }
+
+    .resplandor {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+        opacity: 0;
+        background-image: radial-gradient(
+            circle at 50% 55%,
+            #ffffff 0%,
+            #ffffff 45%,
+            #f0f0f0 100%
+        );
+    }
+
+    /* Celulares bajitos: todo un poco más arriba y el sobre más chico */
+    @media (max-height: 640px) {
+        .sobre-btn {
+            width: 70%;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .brillo,
+        .sobre-luz::after,
+        .llamada {
+            animation: none;
+        }
+        .brillo {
+            opacity: 0.6;
+        }
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+
+    if (typeof window !== "undefined") {
+        document.addEventListener("DOMContentLoaded", () => {
+            document.body.classList.add("portada-activa");
+
+            const boton = document.getElementById("btn-sobre");
+            const flota = document.getElementById("sobre-flota");
+            const nombre = document.getElementById("nombre-caja");
+            const llamada = document.getElementById("llamada-portada");
+            const esferas = document.getElementById("esferas");
+            const estrellas = document.getElementById("estrellas");
+            const resplandor = document.getElementById("resplandor");
+            const seccion = document.getElementById("portada-section");
+            const capaBlanca = document.getElementById("capa-blanca");
+            if (!boton || !flota) return;
+
+            const menosMovimiento = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+            ).matches;
+
+            let abriendo = false;
+
+            // ── Estado inicial ──────────────────────────────────────
+            gsap.set(esferas, { yPercent: -40, opacity: 0 });
+            gsap.set(estrellas, { yPercent: 25, opacity: 0 });
+            gsap.set(nombre, { opacity: 0, y: -20, scale: 0.94 });
+            gsap.set(flota, { opacity: 0, y: 40, scale: 0.88 });
+            gsap.set(llamada, { opacity: 0, y: 10 });
+
+            // ── Entrada ─────────────────────────────────────────────
+            const tl = gsap.timeline({ delay: 0.2 });
+            tl.to(esferas, {
+                yPercent: 0,
+                opacity: 1,
+                duration: 1.4,
+                ease: "power3.out",
+            })
+                .to(
+                    estrellas,
+                    {
+                        yPercent: 0,
+                        opacity: 1,
+                        duration: 1.4,
+                        ease: "power3.out",
+                    },
+                    0.1,
+                )
+                .to(
+                    nombre,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        scale: 1,
+                        duration: 1.1,
+                        ease: "power3.out",
+                    },
+                    0.4,
+                )
+                .to(
+                    flota,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        scale: 1,
+                        duration: 1.1,
+                        ease: "back.out(1.4)",
+                    },
+                    0.7,
+                )
+                .to(
+                    llamada,
+                    { opacity: 1, y: 0, duration: 0.8, ease: "power2.out" },
+                    1.3,
+                );
+
+            // ── Las bolas se mecen y el sobre flota apenas ──────────
+            if (!menosMovimiento) {
+                tl.add(() => {
+                    if (abriendo) return;
+                    gsap.to(esferas, {
+                        rotate: 1.2,
+                        transformOrigin: "50% 0%",
+                        duration: 3.2,
+                        repeat: -1,
+                        yoyo: true,
+                        ease: "sine.inOut",
+                    });
+                    gsap.to(flota, {
+                        y: -7,
+                        duration: 2.6,
+                        repeat: -1,
+                        yoyo: true,
+                        ease: "sine.inOut",
+                    });
+                });
+            }
+
+            // ── Suelta el scroll y deja la invitación arrancada en el
+            //    sobre de NombresFlores, su primera sección.
+            const abrirInvitacion = () => {
+                document.body.classList.remove("portada-activa");
+                document.body.style.overflow = "auto";
+
+                const destino = document.getElementById("sobre-novios");
+                if (destino) {
+                    destino.scrollIntoView({ block: "start" });
+                } else {
+                    window.scrollTo({ top: 0 });
+                }
+
+                // Aviso para que las secciones recién ahora arranquen
+                // su entrada (si no, se dispararían tapadas por la portada)
+                (window as any).portadaAbierta = true;
+                window.dispatchEvent(new Event("portada-abierta"));
+            };
+
+            // ── Abrir la invitación ─────────────────────────────────
+            const abrirTodo = () => {
+                if (abriendo) return;
+                abriendo = true;
+
+                gsap.killTweensOf([flota, esferas]);
+
+                /*
+                   Acá arranca la música, y tiene que ser acá: los
+                   navegadores solo dejan sonar un audio si lo pide un
+                   gesto de la persona. Queda en window.audioGlobal para
+                   que el botón de la esquina maneje esta misma melodía.
+                */
+                const yaExiste = (window as any).audioGlobal as
+                    | HTMLAudioElement
+                    | undefined;
+                const melodia = yaExiste ?? new Audio("/musica/melodia2.mp3");
+                melodia.loop = true;
+                melodia.volume = 0.65;
+                (window as any).audioGlobal = melodia;
+                melodia.play().catch(() => {});
+
+                gsap.timeline()
+                    // El sobre se hunde como si lo apretaran
+                    .to(flota, {
+                        scale: 0.94,
+                        y: 0,
+                        duration: 0.16,
+                        ease: "power2.in",
+                    })
+                    // ...y tiembla
+                    .to(flota, {
+                        x: 5,
+                        rotate: 1.5,
+                        duration: 0.06,
+                        repeat: 5,
+                        yoyo: true,
+                        ease: "sine.inOut",
+                    })
+                    .set(flota, { x: 0, rotate: 0 })
+                    .to(llamada, { opacity: 0, y: 10, duration: 0.35 }, 0)
+                    .to(
+                        nombre,
+                        { opacity: 0, y: -20, duration: 0.6, ease: "power2.in" },
+                        0.5,
+                    )
+                    .to(
+                        esferas,
+                        { yPercent: -40, opacity: 0, duration: 0.8, ease: "power2.in" },
+                        0.5,
+                    )
+                    .to(
+                        estrellas,
+                        { yPercent: 25, opacity: 0, duration: 0.8, ease: "power2.in" },
+                        0.5,
+                    )
+                    // El sobre crece hacia la cámara
+                    .to(
+                        flota,
+                        {
+                            scale: 1.5,
+                            opacity: 0,
+                            duration: 0.9,
+                            ease: "power2.in",
+                        },
+                        0.55,
+                    )
+                    // Resplandor que llena la pantalla
+                    .to(
+                        resplandor,
+                        { opacity: 1, duration: 0.6, ease: "power2.in" },
+                        0.85,
+                    )
+                    .to(
+                        seccion,
+                        {
+                            opacity: 0,
+                            duration: 0.6,
+                            ease: "power2.inOut",
+                            onStart: abrirInvitacion,
+                            onComplete: () => {
+                                seccion?.remove();
+                                gsap.to(capaBlanca, {
+                                    opacity: 0,
+                                    duration: 0.4,
+                                    ease: "power2.out",
+                                    onComplete: () => capaBlanca?.remove(),
+                                });
+                            },
+                        },
+                        1.45,
+                    );
+            };
+
+            boton.addEventListener("click", abrirTodo);
+        });
+    }
+</script>

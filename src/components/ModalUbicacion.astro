@@ -1,0 +1,149 @@
+---
+// src/components/ModalUbicacion.astro
+// Ventana del botón "Lugar de la fiesta" (Botones.astro): título
+// "Recepción", la foto del salón, su nombre, la dirección y el botón para
+// abrir Google Maps. El marco, la X, el "Volver a la invitación" y las
+// animaciones vienen de Modal.astro.
+//
+// Imagen: /imagenes/salon.webp (900x675, ~80 KB)
+import Modal from "./Modal.astro";
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const titulo = "Recepción";
+const salon = "Spazio 360º";
+const tipoSalon = "Salón de Eventos";
+const direccion =
+    "Av. Alemana, calle Sbtte. Arce Nº 3110, entre 3º y 4º anillo";
+const enlaceMapa = "https://maps.app.goo.gl/Ef5HUe7C4vjEHH2eA";
+const textoBoton = "Ver ubicación";
+// ──────────────────────────────────────────────────────────────
+---
+
+<Modal id="modal-ubicacion" titulo={titulo}>
+    <div class="foto modal-anim">
+        <img
+            src="/imagenes/salon.webp"
+            alt={`Entrada de ${salon}`}
+            width="900"
+            height="675"
+            loading="lazy"
+        />
+    </div>
+
+    <p class="salon modal-anim">{salon}</p>
+    <p class="tipo modal-anim">{tipoSalon}</p>
+
+    <span class="adorno modal-anim" aria-hidden="true">
+        <i class="linea"></i>
+        <i class="rombo"></i>
+        <i class="linea"></i>
+    </span>
+
+    <p class="direccion modal-anim">{direccion}</p>
+
+    <a
+        class="modal-boton mapa modal-anim"
+        href={enlaceMapa}
+        target="_blank"
+        rel="noopener"
+    >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+                d="M12 21.5s-6.5-6.2-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11.5-6.5 11.5Z"
+            ></path>
+            <circle cx="12" cy="10" r="2.4"></circle>
+        </svg>
+        <span>{textoBoton}</span>
+    </a>
+</Modal>
+
+<style>
+    .foto {
+        margin-top: 14px;
+        width: 100%;
+        padding: 4px;
+        border: 1px solid rgba(220, 220, 220, 0.6);
+        border-radius: 10px;
+    }
+
+    .foto img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 7px;
+    }
+
+    .salon {
+        margin-top: 18px;
+        font-weight: 500;
+        font-size: min(6.4vw, 28px);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1.15;
+    }
+
+    .tipo {
+        margin-top: 2px;
+        font-weight: 300;
+        font-size: min(4.2vw, 18px);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #cfcfcf;
+    }
+
+    .adorno {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: min(60%, 200px);
+        margin: 14px 0 12px;
+    }
+
+    .linea {
+        flex: 1;
+        height: 1px;
+    }
+
+    .linea:first-child {
+        background-image: linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0),
+            rgba(220, 220, 220, 0.9)
+        );
+    }
+
+    .linea:last-child {
+        background-image: linear-gradient(
+            90deg,
+            rgba(220, 220, 220, 0.9),
+            rgba(255, 255, 255, 0)
+        );
+    }
+
+    .rombo {
+        width: 6px;
+        height: 6px;
+        transform: rotate(45deg);
+        background-image: linear-gradient(135deg, #fff, #9a9a9a);
+    }
+
+    .direccion {
+        font-weight: 400;
+        font-size: min(4.6vw, 20px);
+        line-height: 1.4;
+        max-width: 18em;
+    }
+
+    .mapa {
+        margin-top: 20px;
+    }
+
+    .mapa svg {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+</style>

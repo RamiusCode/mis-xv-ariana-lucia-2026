@@ -1,0 +1,195 @@
+---
+// src/components/Final.astro
+// Cierre de la invitación: "¡Cuento con tu presencia!" y las estrellas
+// plateadas de la portada apoyadas abajo, con brillitos tupidos detrás.
+// Sin fondo propio: se ve el negro con brillos del Layout.
+// Va al final, debajo de Botones. Letra: Cormorant Garamond.
+//
+// Imagen: /imagenes/estrellas.webp
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const frase = "¡Cuento con tu presencia!";
+// ──────────────────────────────────────────────────────────────
+
+// Brillitos más juntos hacia abajo, como polvo detrás de las estrellas.
+// Calculados acá para que servidor y navegador dibujen lo mismo.
+const brillos = Array.from({ length: 70 }, (_, i) => {
+    const r = ((i * 61.7) % 100) / 100;
+    return {
+        izq: (i * 37.3) % 100,
+        // 1 - r² los junta en la parte de abajo
+        arriba: 30 + (1 - r * r) * 68,
+        tam: 1 + ((i * 7) % 4) * 0.6,
+        dur: 1.6 + ((i * 13) % 6) * 0.5,
+        retraso: (i * 0.37) % 4,
+    };
+});
+---
+
+<section id="final" class="seccion">
+    <div class="columna" id="fi-columna">
+        <div class="brillos" aria-hidden="true">
+            {
+                brillos.map((b) => (
+                    <span
+                        class="brillo"
+                        style={`left:${b.izq}%;top:${b.arriba}%;width:${b.tam}px;height:${b.tam}px;animation-duration:${b.dur}s;animation-delay:-${b.retraso}s;`}
+                    />
+                ))
+            }
+        </div>
+
+        <p class="frase" id="fi-frase">{frase}</p>
+
+        <img
+            src="/imagenes/estrellas.webp"
+            alt=""
+            class="estrellas"
+            id="fi-estrellas"
+            width="1080"
+            height="599"
+            loading="lazy"
+            aria-hidden="true"
+        />
+    </div>
+</section>
+
+<style>
+    .seccion {
+        position: relative;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .columna {
+        position: relative;
+        width: 100%;
+        max-width: 480px;
+        overflow: hidden;
+        padding-top: 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .brillos {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .brillo {
+        position: absolute;
+        border-radius: 50%;
+        background-color: #fff;
+        box-shadow: 0 0 4px rgba(255, 255, 255, 0.9);
+        animation: fiTitilar 3s ease-in-out infinite;
+    }
+
+    @keyframes fiTitilar {
+        0%,
+        100% {
+            opacity: 0.15;
+            transform: scale(0.6);
+        }
+        50% {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+    }
+
+    .frase {
+        position: relative;
+        z-index: 1;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 400;
+        color: #ececec;
+        font-size: min(5.4vw, 25px);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        text-align: center;
+        padding: 0 16px;
+    }
+
+    /*
+       La parte de arriba de la imagen es transparente: el margen negativo
+       la sube para que las estrellas queden cerca de la frase.
+    */
+    .estrellas {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-top: -16%;
+        pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .brillo {
+            animation: none;
+            opacity: 0.6;
+        }
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const columna = document.getElementById("fi-columna");
+        const frase = document.getElementById("fi-frase");
+        const estrellas = document.getElementById("fi-estrellas");
+        if (
+            !columna ||
+            !frase ||
+            !estrellas ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+            return;
+
+        // La frase aparece y las estrellas suben desde abajo; después
+        // quedan flotando apenas
+        gsap.timeline({
+            scrollTrigger: {
+                trigger: columna,
+                start: "top 85%",
+                toggleActions: "play none none reset",
+            },
+        })
+            .fromTo(
+                frase,
+                { opacity: 0, scale: 1.12, filter: "blur(8px)" },
+                {
+                    opacity: 1,
+                    scale: 1,
+                    filter: "blur(0px)",
+                    duration: 1.6,
+                    ease: "power3.out",
+                },
+            )
+            .fromTo(
+                estrellas,
+                { opacity: 0, yPercent: 20 },
+                {
+                    opacity: 1,
+                    yPercent: 0,
+                    duration: 1.3,
+                    ease: "power3.out",
+                },
+                0.2,
+            )
+            .add(() => {
+                gsap.to(estrellas, {
+                    y: -5,
+                    duration: 2.8,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut",
+                });
+            });
+    });
+</script>

@@ -1,0 +1,390 @@
+---
+// src/components/NombresFlores.astro
+// Primera sección después de la portada, alta lo que pide su contenido:
+// fondo negro con brillitos, bolas de espejo colgando arriba, el monograma
+// grande en la esfera negra, el nombre en Gistesy y "XV Anos" debajo.
+// Entra animada recién cuando se abre el sobre de la portada.
+//
+// Imágenes:
+//   /imagenes/esferas.webp  bolas de espejo
+//   /imagenes/esfera.webp   esfera negra del monograma
+// Tipografía del nombre: /fonts/Gistesy.ttf (declarada en Portada.astro)
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const nombre = "Ariana Lucia";
+const iniciales = ["A", "L"];
+const subtitulo = "XV Anos";
+// ──────────────────────────────────────────────────────────────
+
+/*
+   Brillitos del fondo: más tupidos arriba, entre las bolas, y sueltos
+   hacia abajo. Se calculan acá para que servidor y navegador dibujen lo
+   mismo.
+*/
+const brillos = Array.from({ length: 120 }, (_, i) => {
+    const r = ((i * 61.7) % 100) / 100;
+    return {
+        izq: (i * 37.3) % 100,
+        // r² concentra los puntos en la parte de arriba
+        arriba: r * r * 95,
+        tam: 1 + ((i * 7) % 4) * 0.6,
+        dur: 1.8 + ((i * 13) % 6) * 0.5,
+        retraso: (i * 0.37) % 4,
+    };
+});
+---
+
+<section id="sobre-novios" class="seccion">
+    <div class="columna">
+        <div class="brillos" aria-hidden="true">
+            {
+                brillos.map((b) => (
+                    <span
+                        class="brillo"
+                        style={`left:${b.izq}%;top:${b.arriba}%;width:${b.tam}px;height:${b.tam}px;animation-duration:${b.dur}s;animation-delay:-${b.retraso}s;`}
+                    />
+                ))
+            }
+        </div>
+
+        <img
+            src="/imagenes/esferas.webp"
+            alt=""
+            class="esferas"
+            id="nf-esferas"
+            width="1080"
+            height="609"
+            aria-hidden="true"
+        />
+
+        <div class="contenido">
+            <div class="monograma" id="nf-monograma" aria-hidden="true">
+                <img
+                    src="/imagenes/esfera.webp"
+                    alt=""
+                    width="300"
+                    height="305"
+                />
+                <span class="reflejo-caja">
+                    <span class="reflejo" id="nf-reflejo"></span>
+                </span>
+                <span class="iniciales">
+                    <span class="ini-1">{iniciales[0]}</span>
+                    <span class="ini-2">{iniciales[1]}</span>
+                </span>
+            </div>
+
+            <h2 class="nombre" id="nf-nombre">{nombre}</h2>
+            <p class="subtitulo" id="nf-subtitulo">{subtitulo}</p>
+        </div>
+    </div>
+</section>
+
+<style is:global>
+    /* La letra del nombre, también acá: la portada puede estar apagada */
+    @font-face {
+        font-family: "Gistesy";
+        src: url("/fonts/Gistesy.ttf") format("truetype");
+        font-display: swap;
+    }
+</style>
+
+<style>
+    /*
+       Sin fondo propio: se ve el negro con brillos del Layout, así no
+       queda línea de unión con la sección de abajo.
+    */
+    .seccion {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+    }
+
+    .columna {
+        position: relative;
+        width: 100%;
+        max-width: 480px;
+        overflow: hidden;
+    }
+
+    /* ── Brillitos ─────────────────────────────────────────── */
+    .brillos {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .brillo {
+        position: absolute;
+        border-radius: 50%;
+        background-color: #fff;
+        box-shadow: 0 0 4px rgba(255, 255, 255, 0.9);
+        animation: nfTitilar 3s ease-in-out infinite;
+    }
+
+    @keyframes nfTitilar {
+        0%,
+        100% {
+            opacity: 0.15;
+            transform: scale(0.6);
+        }
+        50% {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+    }
+
+    /* ── Bolas de espejo ───────────────────────────────────── */
+    .esferas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: auto;
+        margin-top: -4%;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    /* ── Contenido ─────────────────────────────────────────── */
+    .contenido {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        /* El alto lo da el contenido. Arriba deja libre lo que ocupan las
+           bolas, calculado sobre el ancho de la columna como la imagen */
+        padding: calc(min(100vw, 480px) * 0.4) 16px 36px;
+    }
+
+    .monograma {
+        position: relative;
+        width: min(28vw, 132px);
+        aspect-ratio: 300 / 305;
+    }
+
+    .monograma img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.12));
+    }
+
+    /* Reflejo que cruza la esfera al entrar (lo mueve el script) */
+    .reflejo-caja {
+        position: absolute;
+        inset: 4%;
+        border-radius: 50%;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .reflejo {
+        position: absolute;
+        top: -10%;
+        bottom: -10%;
+        left: 30%;
+        width: 40%;
+        transform: translateX(-160%) rotate(20deg);
+        background-image: linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.55) 50%,
+            rgba(255, 255, 255, 0) 100%
+        );
+    }
+
+    .iniciales {
+        position: absolute;
+        z-index: 2;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 400;
+        color: #f2f2f2;
+        line-height: 1;
+    }
+
+    /* Inicial grande arriba a la izquierda, la otra montada abajo */
+    .ini-1 {
+        font-size: min(13vw, 62px);
+        transform: translate(8%, -8%);
+    }
+
+    .ini-2 {
+        font-size: min(10vw, 46px);
+        transform: translate(-18%, 16%);
+    }
+
+    .nombre {
+        margin-top: 0.55em;
+        font-family: "Gistesy", "Great Vibes", cursive;
+        font-weight: 400;
+        color: #fff;
+        font-size: min(17vw, 82px);
+        line-height: 1.15;
+        text-align: center;
+        text-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+        /*
+           Máscara para la entrada: se ve hasta --rev y se apaga en un
+           borde suave. Sin script (--rev sin definir) se ve entero.
+        */
+        -webkit-mask-image: linear-gradient(
+            90deg,
+            #000 calc(var(--rev, 120%) - 20%),
+            transparent var(--rev, 120%)
+        );
+        mask-image: linear-gradient(
+            90deg,
+            #000 calc(var(--rev, 120%) - 20%),
+            transparent var(--rev, 120%)
+        );
+    }
+
+    .subtitulo {
+        margin-top: 0.2em;
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 400;
+        color: #f2f2f2;
+        font-size: min(8vw, 38px);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        /* Al entrar se abre el espaciado: que no se parta en dos renglones */
+        white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .brillo {
+            animation: none;
+            opacity: 0.6;
+        }
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const esferas = document.getElementById("nf-esferas");
+        const monograma = document.getElementById("nf-monograma");
+        const nombre = document.getElementById("nf-nombre");
+        const subtitulo = document.getElementById("nf-subtitulo");
+        if (!esferas || !monograma || !nombre || !subtitulo) return;
+
+        const menosMovimiento = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches;
+        if (menosMovimiento) return;
+
+        const reflejo = document.getElementById("nf-reflejo");
+
+        // Estado inicial: todo escondido hasta que se abra el sobre
+        gsap.set(esferas, { yPercent: -45, opacity: 0 });
+        gsap.set(monograma, {
+            opacity: 0,
+            scale: 0.7,
+            rotate: -12,
+            filter: "blur(10px)",
+        });
+        // El nombre se descubre con una máscara de borde suave (--rev)
+        gsap.set(nombre, { "--rev": "-20%" });
+        gsap.set(subtitulo, {
+            opacity: 0,
+            letterSpacing: "0.6em",
+            filter: "blur(6px)",
+        });
+
+        function arrancar() {
+            gsap.timeline({ delay: 0.2 })
+                // Las bolas bajan despacio, como colgando del techo
+                .to(esferas, {
+                    yPercent: 0,
+                    opacity: 1,
+                    duration: 2.2,
+                    ease: "power2.out",
+                })
+                // La esfera aparece desenfocada y se aclara girando apenas
+                .to(
+                    monograma,
+                    {
+                        opacity: 1,
+                        scale: 1,
+                        rotate: 0,
+                        filter: "blur(0px)",
+                        duration: 1.6,
+                        ease: "power3.out",
+                    },
+                    0.5,
+                )
+                // Un reflejo de luz cruza la esfera
+                .fromTo(
+                    reflejo,
+                    { xPercent: -160 },
+                    { xPercent: 160, duration: 1.1, ease: "power2.inOut" },
+                    1.5,
+                )
+                // El nombre se escribe de izquierda a derecha, con el
+                // borde difuminado como tinta que va apareciendo
+                .to(
+                    nombre,
+                    {
+                        "--rev": "120%",
+                        duration: 2.4,
+                        ease: "power1.inOut",
+                    },
+                    1.3,
+                )
+                // "XV Anos" se junta letra a letra y se enfoca
+                .to(
+                    subtitulo,
+                    {
+                        opacity: 1,
+                        letterSpacing: "0.06em",
+                        filter: "blur(0px)",
+                        duration: 1.6,
+                        ease: "power3.out",
+                    },
+                    3.0,
+                )
+                // El nombre queda con un brillo que respira
+                .to(
+                    nombre,
+                    {
+                        textShadow: "0 0 22px rgba(255, 255, 255, 0.55)",
+                        duration: 2.2,
+                        repeat: -1,
+                        yoyo: true,
+                        ease: "sine.inOut",
+                    },
+                    3.8,
+                )
+                // Después, las bolas se mecen apenas
+                .add(() => {
+                    gsap.to(esferas, {
+                        rotate: 1,
+                        transformOrigin: "50% 0%",
+                        duration: 3.4,
+                        repeat: -1,
+                        yoyo: true,
+                        ease: "sine.inOut",
+                    });
+                });
+        }
+
+        const portada = document.getElementById("portada-section");
+
+        if ((window as any).portadaAbierta || !portada) {
+            // Ya se abrió el sobre, o no hay portada
+            arrancar();
+        } else {
+            window.addEventListener("portada-abierta", arrancar, {
+                once: true,
+            });
+        }
+    });
+</script>

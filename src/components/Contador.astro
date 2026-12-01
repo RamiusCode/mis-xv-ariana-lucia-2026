@@ -1,0 +1,246 @@
+---
+// src/components/Contador.astro
+// "Solo faltan:" y la cuenta regresiva en una sola fila: días, horas,
+// minutos y segundos separados por dos puntos, cada número con su nombre
+// debajo. Sin fondo propio: se ve el negro con brillos del Layout.
+// Va debajo de Fecha.astro. Letra: Cormorant Garamond, como la fecha.
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const titulo = "Solo faltan:";
+// Día y hora de la fiesta (hora del celular de quien mira).
+// Tiene que coincidir con lo que dice Fecha.astro.
+const fechaEvento = "2026-12-12T19:00:00";
+const mensajeFinal = "¡Llegó el gran día!";
+// ──────────────────────────────────────────────────────────────
+
+const unidades = [
+    { id: "dias", nombre: "Días" },
+    { id: "horas", nombre: "Horas" },
+    { id: "minutos", nombre: "Minutos" },
+    { id: "segundos", nombre: "Segundos" },
+];
+---
+
+<section id="contador" class="seccion">
+    <div
+        class="columna"
+        id="co-columna"
+        data-fecha={fechaEvento}
+        data-final={mensajeFinal}
+    >
+        <p class="titulo" id="co-titulo">{titulo}</p>
+
+        <div class="fila" role="timer" aria-live="off">
+            {
+                unidades.map((u, i) => (
+                    <>
+                        {i > 0 && (
+                            <span class="dos-puntos" aria-hidden="true">
+                                :
+                            </span>
+                        )}
+                        <span class="numero" id={`co-${u.id}`}>
+                            00
+                        </span>
+                    </>
+                ))
+            }
+            {
+                unidades.map((u, i) => (
+                    <>
+                        {i > 0 && <span aria-hidden="true" />}
+                        <span class="nombre">{u.nombre}</span>
+                    </>
+                ))
+            }
+        </div>
+    </div>
+</section>
+
+<style>
+    .seccion {
+        position: relative;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .columna {
+        width: 100%;
+        max-width: 480px;
+        padding: 24px 12px 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        font-family: "Cormorant Garamond", serif;
+        /* Números rectos y todos del mismo ancho: así la fila no baila
+           cuando cambian los segundos */
+        font-variant-numeric: lining-nums tabular-nums;
+        color: #ececec;
+    }
+
+    .titulo {
+        font-weight: 400;
+        font-size: min(5.4vw, 25px);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+    }
+
+    /*
+       Una grilla de 7 columnas: número, dos puntos, número... En la
+       segunda fila, los nombres quedan justo debajo de cada número.
+    */
+    .fila {
+        margin-top: 18px;
+        display: grid;
+        grid-template-columns: auto auto auto auto auto auto auto;
+        align-items: center;
+        justify-items: center;
+        column-gap: min(2.4vw, 12px);
+    }
+
+    .numero {
+        font-weight: 300;
+        font-size: min(13.5vw, 62px);
+        line-height: 1;
+        min-width: 1.15em;
+    }
+
+    .dos-puntos {
+        font-weight: 500;
+        font-size: min(11vw, 50px);
+        line-height: 1;
+        /* Los dos puntos van a la altura del medio de los números */
+        transform: translateY(-8%);
+    }
+
+    .nombre {
+        margin-top: 10px;
+        font-weight: 400;
+        font-size: min(3.6vw, 17px);
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const columna = document.getElementById("co-columna");
+        if (!columna) return;
+
+        const objetivo = new Date(columna.dataset.fecha ?? "").getTime();
+        const campos = {
+            dias: document.getElementById("co-dias"),
+            horas: document.getElementById("co-horas"),
+            minutos: document.getElementById("co-minutos"),
+            segundos: document.getElementById("co-segundos"),
+        };
+        const titulo = document.getElementById("co-titulo");
+
+        const dos = (n: number) => String(n).padStart(2, "0");
+
+        let intervalo: number | undefined;
+
+        const actualizar = () => {
+            const resta = Math.max(0, objetivo - Date.now());
+            const s = Math.floor(resta / 1000);
+            const valores = {
+                dias: Math.floor(s / 86400),
+                horas: Math.floor((s % 86400) / 3600),
+                minutos: Math.floor((s % 3600) / 60),
+                segundos: s % 60,
+            };
+            for (const k of Object.keys(campos) as (keyof typeof campos)[]) {
+                const el = campos[k];
+                if (el) el.textContent = dos(valores[k]);
+            }
+            // Llegó el día: la cuenta queda en cero y cambia el título
+            if (resta === 0) {
+                if (titulo && columna.dataset.final) {
+                    titulo.textContent = columna.dataset.final;
+                }
+                if (intervalo) clearInterval(intervalo);
+            }
+        };
+
+        if (!Number.isNaN(objetivo)) {
+            actualizar();
+            intervalo = window.setInterval(actualizar, 1000);
+        }
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            return;
+        }
+
+        const numeros = columna.querySelectorAll(".numero");
+        const puntos = columna.querySelectorAll(".dos-puntos");
+        const nombres = columna.querySelectorAll(".nombre");
+
+        gsap.timeline({
+            scrollTrigger: {
+                trigger: columna,
+                start: "top 85%",
+                toggleActions: "play none none reset",
+            },
+        })
+            // El título se acerca y se enfoca
+            .fromTo(
+                titulo,
+                { opacity: 0, scale: 1.12, filter: "blur(6px)" },
+                {
+                    opacity: 1,
+                    scale: 1,
+                    filter: "blur(0px)",
+                    duration: 1.3,
+                    ease: "power3.out",
+                },
+            )
+            // Los números caen uno por uno, desenfocados, y se asientan
+            .fromTo(
+                numeros,
+                { opacity: 0, y: -26, filter: "blur(8px)" },
+                {
+                    opacity: 1,
+                    y: 0,
+                    filter: "blur(0px)",
+                    duration: 1.1,
+                    stagger: 0.22,
+                    ease: "power3.out",
+                },
+                0.5,
+            )
+            .fromTo(
+                puntos,
+                { opacity: 0 },
+                { opacity: 1, duration: 0.6, stagger: 0.22 },
+                0.85,
+            )
+            .fromTo(
+                nombres,
+                { opacity: 0, y: 8 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    stagger: 0.22,
+                    ease: "power2.out",
+                },
+                0.9,
+            )
+            // Después, los dos puntos laten despacio como un reloj
+            .add(() => {
+                gsap.to(puntos, {
+                    opacity: 0.35,
+                    duration: 1,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut",
+                });
+            });
+    });
+</script>

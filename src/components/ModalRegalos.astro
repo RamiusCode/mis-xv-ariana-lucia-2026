@@ -1,0 +1,137 @@
+---
+// src/components/ModalRegalos.astro
+// Ventana del botón "Sugerencia de regalos" (Botones.astro): título, un
+// texto, el QR para el regalo y un agradecimiento. El marco, la X, el
+// "Volver a la invitación" y las animaciones vienen de Modal.astro.
+//
+// El QR todavía no llegó: mientras qr quede vacío se muestra un cuadro
+// con filete plateado en su lugar. Cuando llegue, guardarlo comprimido
+// en /imagenes/qr.webp y poner esa ruta en qr.
+import Modal from "./Modal.astro";
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const titulo = "Sugerencia de regalo";
+const texto =
+    "Tu presencia es el mejor regalo, pero si deseas tener un detalle conmigo, puedes hacerlo mediante QR.";
+const qr = ""; // ej.: "/imagenes/qr.webp"
+const agradecimiento = "¡Gracias por acompañarme en esta noche tan especial!";
+// ──────────────────────────────────────────────────────────────
+---
+
+<Modal id="modal-regalos" titulo={titulo}>
+    <p class="texto modal-anim">{texto}</p>
+
+    <div class="qr modal-anim">
+        {
+            qr ? (
+                <img
+                    src={qr}
+                    alt="Código QR para el regalo"
+                    width="600"
+                    height="600"
+                    loading="lazy"
+                />
+            ) : (
+                <span class="qr-vacio" aria-hidden="true">
+                    QR
+                </span>
+            )
+        }
+    </div>
+
+    <span class="adorno modal-anim" aria-hidden="true">
+        <i class="linea"></i>
+        <i class="rombo"></i>
+        <i class="linea"></i>
+    </span>
+
+    <p class="gracias modal-anim">{agradecimiento}</p>
+</Modal>
+
+<style>
+    .texto {
+        margin-top: 14px;
+        font-weight: 400;
+        font-size: min(4.6vw, 20px);
+        line-height: 1.45;
+        max-width: 18em;
+    }
+
+    /* Cuadro del QR: filete plateado doble, fondo blanco para el código */
+    .qr {
+        margin-top: 20px;
+        width: min(62%, 220px);
+        aspect-ratio: 1;
+        padding: 6px;
+        border: 1px solid rgba(220, 220, 220, 0.75);
+        border-radius: 12px;
+        box-shadow: 0 0 16px rgba(255, 255, 255, 0.12);
+    }
+
+    .qr img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 8px;
+        background-image: linear-gradient(#fff, #fff);
+    }
+
+    /* Mientras no hay QR: cuadro vacío con borde punteado */
+    .qr-vacio {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        border: 1px dashed rgba(220, 220, 220, 0.45);
+        border-radius: 8px;
+        font-size: min(7vw, 30px);
+        letter-spacing: 0.2em;
+        color: rgba(230, 230, 230, 0.45);
+    }
+
+    .adorno {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: min(60%, 200px);
+        margin: 20px 0 12px;
+    }
+
+    .linea {
+        flex: 1;
+        height: 1px;
+    }
+
+    .linea:first-child {
+        background-image: linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0),
+            rgba(220, 220, 220, 0.9)
+        );
+    }
+
+    .linea:last-child {
+        background-image: linear-gradient(
+            90deg,
+            rgba(220, 220, 220, 0.9),
+            rgba(255, 255, 255, 0)
+        );
+    }
+
+    .rombo {
+        width: 6px;
+        height: 6px;
+        transform: rotate(45deg);
+        background-image: linear-gradient(135deg, #fff, #9a9a9a);
+    }
+
+    .gracias {
+        font-weight: 400;
+        font-style: italic;
+        font-size: min(4.8vw, 21px);
+        line-height: 1.4;
+        max-width: 16em;
+        color: #f2f2f2;
+    }
+</style>

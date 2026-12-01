@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="plata" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.45" stop-color="#d6d6d6"/>
+      <stop offset="1" stop-color="#8c8c8c"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#5e5e5e" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M8 50 L5 20 L19 32 L32 10 L45 32 L59 20 L56 50 Z" fill="url(#plata)"/>
+    <rect x="7" y="50" width="50" height="7" rx="2" fill="url(#plata)"/>
+    <circle cx="5" cy="18" r="3.5" fill="url(#plata)"/>
+    <circle cx="32" cy="8" r="3.5" fill="url(#plata)"/>
+    <circle cx="59" cy="18" r="3.5" fill="url(#plata)"/>
+  </g>
+  <circle cx="32" cy="38" r="3.2" fill="#ffffff" stroke="#7a7a7a" stroke-width="1"/>
+  <circle cx="19" cy="41" r="2.2" fill="#ffffff" stroke="#7a7a7a" stroke-width="1"/>
+  <circle cx="45" cy="41" r="2.2" fill="#ffffff" stroke="#7a7a7a" stroke-width="1"/>
+</svg>

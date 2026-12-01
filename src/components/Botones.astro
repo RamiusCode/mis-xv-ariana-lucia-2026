@@ -1,0 +1,367 @@
+---
+// src/components/Botones.astro
+// "Toca los botones de abajo para interactuar", y cuatro
+// botones en forma de píldora con filete blanco: ícono a la izquierda y
+// el texto centrado. Sin fondo propio: se ve el negro con brillos del
+// Layout. Va debajo del Contador. Letra: Cormorant Garamond.
+// Los que tienen "abre" abren una ventana (modal) en vez de un enlace;
+// los que siguen con "#" se completan más adelante.
+import ModalUbicacion from "./ModalUbicacion.astro";
+import ModalItinerario from "./ModalItinerario.astro";
+import ModalRegalos from "./ModalRegalos.astro";
+// ── DATOS EDITABLES ───────────────────────────────────────────
+const titulo = ["Toca los botones", "de abajo para interactuar:"];
+
+// Confirmar asistencia: abre WhatsApp con el mensaje ya escrito.
+// Número con código de país (591 = Bolivia), sin "+" ni espacios.
+const whatsapp = "59162186871";
+const mensajeConfirmar =
+    "Hola, soy (nombre del invitado). Me complace confirmar mi asistencia " +
+    "a los 15 años de Ariana Lucia, que se realizará el sábado 12 de " +
+    "diciembre de 2026 a las 19:00. ¡Estaré sin falta! Muchas gracias.";
+
+const botones: {
+    icono: string;
+    texto: string;
+    enlace: string;
+    abre?: string;
+    externo?: boolean;
+}[] = [
+    {
+        icono: "ubicacion",
+        texto: "Lugar de la fiesta",
+        enlace: "#",
+        abre: "modal-ubicacion",
+    },
+    {
+        icono: "confirmar",
+        texto: "Confirmar asistencia",
+        enlace: `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensajeConfirmar)}`,
+        externo: true,
+    },
+    {
+        icono: "itinerario",
+        texto: "Itinerario",
+        enlace: "#",
+        abre: "modal-itinerario",
+    },
+    {
+        icono: "regalo",
+        texto: "Sugerencia de regalos",
+        enlace: "#",
+        abre: "modal-regalos",
+    },
+];
+// ──────────────────────────────────────────────────────────────
+---
+
+<section id="botones" class="seccion">
+    <div class="columna" id="bo-columna">
+        <div class="titulo bo-anim">
+            <p>
+                {titulo.map((linea) => <span>{linea}</span>)}
+            </p>
+        </div>
+
+        <div class="lista" id="bo-lista">
+            {
+                botones.map((b, i) => (
+                    <a
+                        class="boton bo-anim"
+                        href={b.enlace}
+                        data-abre={b.abre}
+                        target={b.externo ? "_blank" : undefined}
+                        rel={b.externo ? "noopener" : undefined}
+                        style={`--i:${i};`}
+                    >
+                        <span class="icono" aria-hidden="true">
+                            {b.icono === "ubicacion" && (
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M12 21.5s-6.5-6.2-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11.5-6.5 11.5Z" />
+                                    <circle cx="12" cy="10" r="2.4" />
+                                </svg>
+                            )}
+                            {b.icono === "confirmar" && (
+                                <svg viewBox="0 0 24 24">
+                                    <circle cx="12" cy="13" r="8.5" />
+                                    <path d="M7.8 13.2l3 3.2L21.5 3.5" />
+                                </svg>
+                            )}
+                            {b.icono === "itinerario" && (
+                                <svg viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="8.5" />
+                                    <path d="M12 7v5l3.5 2.5" />
+                                </svg>
+                            )}
+                            {b.icono === "regalo" && (
+                                <svg viewBox="0 0 24 24">
+                                    <rect x="3.5" y="8.5" width="17" height="4" />
+                                    <path d="M5 12.5v8.5h14v-8.5M12 8.5V21" />
+                                    <path d="M12 8.5C10.5 4.5 6.5 4 6.5 6.5S12 8.5 12 8.5ZM12 8.5c1.5-4 5.5-4.5 5.5-2S12 8.5 12 8.5Z" />
+                                </svg>
+                            )}
+                            {b.icono === "manual" && (
+                                <svg viewBox="0 0 24 24">
+                                    <rect x="5" y="4.5" width="14" height="17" rx="1.5" />
+                                    <rect x="9" y="2.5" width="6" height="3.5" rx="1" />
+                                    <path d="M8 10.5h1.5M11.5 10.5H16M8 14h1.5M11.5 14H16M8 17.5h1.5M11.5 17.5H16" />
+                                </svg>
+                            )}
+                        </span>
+                        <span class="texto">{b.texto}</span>
+                        {/* Manito que lo "presiona" por turno */}
+                        <svg
+                            class="toque"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path d="M9 2.5a1.5 1.5 0 0 1 3 0V10l.4-.1a1.5 1.5 0 0 1 1.6.9 1.5 1.5 0 0 1 2.2.6 1.5 1.5 0 0 1 2.3 1.1V16c0 3-2 5.5-5 5.5h-1.3c-1.6 0-3.1-.8-4-2.1L5.1 15a1.4 1.4 0 0 1 2.2-1.7L9 15V2.5Z" />
+                        </svg>
+                    </a>
+                ))
+            }
+        </div>
+    </div>
+</section>
+
+<!-- Ventanas de los botones -->
+<ModalUbicacion />
+<ModalItinerario />
+<ModalRegalos />
+
+<style>
+    .seccion {
+        position: relative;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+
+    .columna {
+        width: 100%;
+        max-width: 480px;
+        padding: 24px 22px 56px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: "Cormorant Garamond", serif;
+        color: #ececec;
+    }
+
+    /* ── Título ─────────────────────────────────────────────── */
+    .titulo {
+        display: flex;
+        justify-content: center;
+    }
+
+    .titulo p {
+        display: flex;
+        flex-direction: column;
+        text-align: center;
+        font-weight: 400;
+        font-size: min(4.8vw, 22px);
+        line-height: 1.25;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+    }
+
+    /* ── Botones ───────────────────────────────────────────── */
+    .lista {
+        margin-top: 28px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .boton {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: min(12.5vw, 58px);
+        /* Mismo aire a los dos lados: ícono a la izquierda, manito a la
+           derecha, y el texto centrado entre los dos */
+        padding: 8px min(13vw, 60px);
+        border: 1.5px solid rgba(240, 240, 240, 0.9);
+        border-radius: 999px;
+        color: #ececec;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+        transition:
+            background-color 0.25s ease,
+            box-shadow 0.25s ease;
+    }
+
+    .boton:hover,
+    .boton:focus-visible {
+        background-color: rgba(255, 255, 255, 0.07);
+        box-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
+        outline: none;
+    }
+
+    .boton:active {
+        transform: scale(0.98);
+    }
+
+    .icono {
+        position: absolute;
+        left: min(4.4vw, 20px);
+        top: 50%;
+        width: min(7.4vw, 34px);
+        height: min(7.4vw, 34px);
+        transform: translateY(-50%);
+    }
+
+    .icono svg {
+        width: 100%;
+        height: 100%;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .texto {
+        font-weight: 400;
+        font-size: min(4.4vw, 20px);
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        text-align: center;
+    }
+
+    /*
+       ── La manito que toca cada botón por turno ─────────────────
+       Un ciclo de 8 s: cada botón tiene su cuarto (2 s), corrido según
+       su número (--i). La manito entra, aprieta, el botón destella y la
+       manito se va. Arranca cuando terminan de entrar los botones (el
+       script le pone .listo a la lista).
+    */
+    .toque {
+        position: absolute;
+        right: min(5vw, 24px);
+        top: 50%;
+        width: min(7vw, 32px);
+        height: min(7vw, 32px);
+        margin-top: -2px;
+        fill: #fff;
+        stroke: rgba(0, 0, 0, 0.55);
+        stroke-width: 0.8;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    /* Destello del botón cuando la manito lo aprieta */
+    .boton::after {
+        content: "";
+        position: absolute;
+        inset: -1.5px;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        box-shadow:
+            0 0 0 1.5px #fff,
+            0 0 18px rgba(255, 255, 255, 0.55),
+            inset 0 0 14px rgba(255, 255, 255, 0.25);
+    }
+
+    .lista:global(.listo) .toque {
+        animation: toqueMano 8s ease-in-out infinite;
+        animation-delay: calc(var(--i) * 2s);
+    }
+
+    .lista:global(.listo) .boton::after {
+        animation: toqueBrillo 8s ease-out infinite;
+        animation-delay: calc(var(--i) * 2s);
+    }
+
+    @keyframes toqueMano {
+        0% {
+            opacity: 0;
+            transform: translate(14px, 14px) scale(1);
+        }
+        6% {
+            opacity: 1;
+            transform: translate(0, 0) scale(1);
+        }
+        10% {
+            transform: translate(0, 0) scale(0.8);
+        }
+        13% {
+            transform: translate(0, 0) scale(1);
+        }
+        19% {
+            opacity: 1;
+            transform: translate(0, 0) scale(1);
+        }
+        24%,
+        100% {
+            opacity: 0;
+            transform: translate(10px, 10px) scale(1);
+        }
+    }
+
+    @keyframes toqueBrillo {
+        0%,
+        9% {
+            opacity: 0;
+        }
+        11% {
+            opacity: 1;
+        }
+        22%,
+        100% {
+            opacity: 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .lista:global(.listo) .toque,
+        .lista:global(.listo) .boton::after {
+            animation: none;
+        }
+    }
+</style>
+
+<script>
+    import { gsap } from "gsap";
+    import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const columna = document.getElementById("bo-columna");
+        if (
+            !columna ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        )
+            return;
+
+        const lista = document.getElementById("bo-lista");
+
+        // El título y los botones entran uno tras otro, desenfocados y
+        // aclarándose; al terminar arranca la manito que los va tocando
+        gsap.fromTo(
+            columna.querySelectorAll(".bo-anim"),
+            { opacity: 0, y: 22, filter: "blur(6px)" },
+            {
+                opacity: 1,
+                y: 0,
+                filter: "blur(0px)",
+                duration: 1.1,
+                stagger: 0.2,
+                ease: "power3.out",
+                clearProps: "transform,filter",
+                onComplete: () => lista?.classList.add("listo"),
+                scrollTrigger: {
+                    trigger: columna,
+                    start: "top 85%",
+                    toggleActions: "play none none reset",
+                    onLeaveBack: () => lista?.classList.remove("listo"),
+                },
+            },
+        );
+    });
+</script>

@@ -10,7 +10,9 @@ import Modal from "./Modal.astro";
 // ── DATOS EDITABLES ───────────────────────────────────────────
 const titulo = "Sugerencia de regalo";
 const texto =
-    "Tu presencia es el mejor regalo, pero si deseas tener un detalle conmigo, puedes hacerlo mediante QR.";
+    "Tu presencia es el mejor regalo, pero si deseas tener un detalle conmigo, estas son algunas ideas:";
+const ideas = ["Skincare", "Joyas", "Perfumes", "Maquillaje", "Accesorios"];
+const textoQr = "O si prefieres, puedes hacerlo mediante QR:";
 const qr = "/imagenes/qr.webp";
 // Para "Descargar" va en png: las apps de los bancos no siempre leen webp
 // desde la galería
@@ -22,6 +24,22 @@ const agradecimiento = "¡Gracias por acompañarme en esta noche tan especial!";
 
 <Modal id="modal-regalos" titulo={titulo}>
     <p class="texto modal-anim">{texto}</p>
+
+    <!-- Ideas de regalo, cada una con un corazoncito plateado -->
+    <ul class="ideas modal-anim">
+        {
+            ideas.map((idea) => (
+                <li>
+                    <span class="corazon" aria-hidden="true">
+                        ♡
+                    </span>
+                    {idea}
+                </li>
+            ))
+        }
+    </ul>
+
+    {qr && <p class="texto-qr modal-anim">{textoQr}</p>}
 
     <div class="qr modal-anim">
         {
@@ -136,6 +154,45 @@ const agradecimiento = "¡Gracias por acompañarme en esta noche tan especial!";
         font-size: min(7vw, 30px);
         letter-spacing: 0.2em;
         color: rgba(230, 230, 230, 0.45);
+    }
+
+    /* ── Ideas de regalo ───────────────────────────────────── */
+    /* Fila que se acomoda sola: en celular quedan 2 o 3 por renglón */
+    .ideas {
+        list-style: none;
+        margin: 14px 0 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 18px;
+        max-width: 20em;
+    }
+
+    .ideas li {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 400;
+        font-size: min(4.6vw, 20px);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .corazon {
+        font-size: 1.05em;
+        line-height: 1;
+        color: #fff;
+        text-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+    }
+
+    .texto-qr {
+        margin-top: 18px;
+        font-weight: 400;
+        font-size: min(4.6vw, 20px);
+        line-height: 1.4;
+        max-width: 18em;
     }
 
     /* ── Ver grande / Descargar ─────────────────────────────── */

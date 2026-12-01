@@ -222,7 +222,14 @@ const brillos = Array.from({ length: 120 }, (_, i) => {
     }
 
     .nombre {
-        margin-top: 0.55em;
+        /*
+           La máscara de la entrada recorta lo que sale de la caja, y en
+           Gistesy la punta de la A y los rulos sobresalen: el padding le
+           da lugar y los márgenes negativos lo compensan, así el nombre
+           queda donde estaba.
+        */
+        padding: 0.3em 0.25em;
+        margin: 0.25em -0.25em -0.3em;
         font-family: "Gistesy", "Great Vibes", cursive;
         font-weight: 400;
         color: #fff;

@@ -4,15 +4,18 @@
 // texto, el QR para el regalo y un agradecimiento. El marco, la X, el
 // "Volver a la invitación" y las animaciones vienen de Modal.astro.
 //
-// El QR todavía no llegó: mientras qr quede vacío se muestra un cuadro
-// con filete plateado en su lugar. Cuando llegue, guardarlo comprimido
-// en /imagenes/qr.webp y poner esa ruta en qr.
+// QR: /imagenes/qr.webp (600x600, sin pérdida para que se lea bien).
+// Si qr queda vacío se muestra un cuadro punteado en su lugar.
 import Modal from "./Modal.astro";
 // ── DATOS EDITABLES ───────────────────────────────────────────
 const titulo = "Sugerencia de regalo";
 const texto =
     "Tu presencia es el mejor regalo, pero si deseas tener un detalle conmigo, puedes hacerlo mediante QR.";
-const qr = ""; // ej.: "/imagenes/qr.webp"
+const qr = "/imagenes/qr.webp";
+// Para "Descargar" va en png: las apps de los bancos no siempre leen webp
+// desde la galería
+const qrDescarga = "/imagenes/qr-descarga.png";
+const nombreDescarga = "QR-regalo-XV-Ariana-Lucia.png";
 const agradecimiento = "¡Gracias por acompañarme en esta noche tan especial!";
 // ──────────────────────────────────────────────────────────────
 ---
@@ -38,6 +41,30 @@ const agradecimiento = "¡Gracias por acompañarme en esta noche tan especial!";
         }
     </div>
 
+    {
+        qr && (
+            <div class="acciones modal-anim">
+                <button type="button" class="modal-boton accion" id="mr-ver">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="6" />
+                        <path d="M15 15l5 5M10.5 8v5M8 10.5h5" />
+                    </svg>
+                    <span>Ver grande</span>
+                </button>
+                <a
+                    class="modal-boton accion"
+                    href={qrDescarga}
+                    download={nombreDescarga}
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" />
+                    </svg>
+                    <span>Descargar</span>
+                </a>
+            </div>
+        )
+    }
+
     <span class="adorno modal-anim" aria-hidden="true">
         <i class="linea"></i>
         <i class="rombo"></i>
@@ -46,6 +73,27 @@ const agradecimiento = "¡Gracias por acompañarme en esta noche tan especial!";
 
     <p class="gracias modal-anim">{agradecimiento}</p>
 </Modal>
+
+<!--
+   QR en pantalla completa ("Ver grande"). Va fuera de la tarjeta del
+   modal: la tarjeta se anima con transform y adentro de ella un
+   position: fixed dejaría de cubrir la pantalla.
+-->
+{
+    qr && (
+        <div
+            class="qr-grande"
+            id="mr-grande"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Código QR en grande"
+            aria-hidden="true"
+        >
+            <img src={qr} alt="Código QR para el regalo" width="600" height="600" />
+            <p class="qr-grande-aviso">Toca para volver</p>
+        </div>
+    )
+}
 
 <style>
     .texto {
@@ -88,6 +136,78 @@ const agradecimiento = "¡Gracias por acompañarme en esta noche tan especial!";
         font-size: min(7vw, 30px);
         letter-spacing: 0.2em;
         color: rgba(230, 230, 230, 0.45);
+    }
+
+    /* ── Ver grande / Descargar ─────────────────────────────── */
+    .acciones {
+        margin-top: 14px;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    /* Más chicos que el botón principal: van de a dos en una fila */
+    .accion {
+        min-height: 40px;
+        padding: 6px 16px;
+        gap: 6px;
+        font-size: min(3.7vw, 16px);
+    }
+
+    .accion svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* ── QR en pantalla completa ───────────────────────────── */
+    .qr-grande {
+        position: fixed;
+        inset: 0;
+        z-index: 9600;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 20px;
+        background-image: linear-gradient(
+            rgba(0, 0, 0, 0.94),
+            rgba(0, 0, 0, 0.94)
+        );
+        cursor: pointer;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            opacity 0.3s ease,
+            visibility 0.3s;
+    }
+
+    .qr-grande:global(.abierto) {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .qr-grande img {
+        width: min(92vw, 520px);
+        height: auto;
+        padding: 10px;
+        border-radius: 12px;
+        background-image: linear-gradient(#fff, #fff);
+        box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+    }
+
+    .qr-grande-aviso {
+        font-family: "Cormorant Garamond", serif;
+        font-size: 16px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #cfcfcf;
     }
 
     .adorno {
@@ -135,3 +255,37 @@ const agradecimiento = "¡Gracias por acompañarme en esta noche tan especial!";
         color: #f2f2f2;
     }
 </style>
+
+<script>
+    // "Ver grande": abre el QR a pantalla completa; se cierra tocándolo
+    // o con Esc (Esc antes cierra esto que el modal de abajo)
+    document.addEventListener("DOMContentLoaded", () => {
+        const ver = document.getElementById("mr-ver");
+        const grande = document.getElementById("mr-grande");
+        if (!ver || !grande) return;
+
+        const cerrar = () => {
+            grande.classList.remove("abierto");
+            grande.setAttribute("aria-hidden", "true");
+            ver.focus({ preventScroll: true });
+        };
+
+        ver.addEventListener("click", () => {
+            grande.classList.add("abierto");
+            grande.setAttribute("aria-hidden", "false");
+        });
+
+        grande.addEventListener("click", cerrar);
+
+        document.addEventListener(
+            "keydown",
+            (e) => {
+                if (e.key === "Escape" && grande.classList.contains("abierto")) {
+                    e.stopImmediatePropagation();
+                    cerrar();
+                }
+            },
+            true,
+        );
+    });
+</script>
